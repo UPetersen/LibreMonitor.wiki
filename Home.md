@@ -10,13 +10,13 @@ The Freestyle Libre sensor uses a TI RF430TAL152H which has 244 blocks of FRAM t
 
 The first section consists of three blocks of data. 
 
-`[no|hx] 00 01 02 03 04 05 06 07 `  
-`-------------------------------`         
-`[  0|00] FD 61 18 19 01 00 00 00 `  
-`[  1|01] 00 00 00 00 00 00 00 00 `  
-`[  2|02] 00 00 00 00 00 00 00 00 `  
+`[no|hex] 00 01 02 03 04 05 06 07 `  
+`--------------------------------`         
+`[000|00] FD 61 18 19 01 00 00 00 `  
+`[001|01] 00 00 00 00 00 00 00 00 `  
+`[002|02] 00 00 00 00 00 00 00 00 `  
 
-The first two bytes `FD 61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code for crc calculation. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
+The first two bytes `FD61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code for crc calculation. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
 
     0x01 ... sensor not yet started
     0x02 ... sensor in warm up phase
@@ -26,3 +26,69 @@ The first two bytes `FD 61` are the crc for this section. See [this](https://git
     0x06 ... sensor failure
 
 The meaning of all other bytes within this section is not yet understood.``
+
+## Data Section (Body)
+
+The data section contains the glucose data and some more yet unknown data. It ranges from block 3 (0x03) to block 39 (0x27) and is secured by a crc in the first to bytes, i.e. `B229` in this case.
+
+`[no|hex] 00 01 02 03 04 05 06 07 `  
+`--------------------------------`         
+`[003|03] B2 29 02 00 83 B4 80 E6 `  
+`[004|04] 98 80 F0 8D 80 42 99 80 `  
+`[005|05] 00 00 00 00 00 00 00 00 `  
+`[006|06] 00 00 00 00 00 00 00 00 `  
+`[007|07] 00 00 00 00 00 00 00 00 `  
+`[008|08] 00 00 00 00 00 00 00 00 `  
+`[009|09] 00 00 00 00 00 00 00 00 `  
+`[000|0A] 00 00 00 00 00 00 00 00 `  
+`[011|0B] 00 00 00 00 00 00 00 00 `  
+`[012|0C] 00 00 00 00 00 00 00 00 `  
+`[013|0D] 00 00 00 00 00 00 00 00 `  
+`[014|0E] 00 00 00 00 00 00 00 00 `  
+`[015|0F] 00 00 00 00 00 00 00 00 `  
+`[016|10] 00 00 00 00 00 00 00 00 `  
+`[017|11] 00 00 00 00 00 00 00 00 `  
+`[018|12] 00 00 00 00 00 00 00 00 `  
+`[019|13] 00 00 00 00 00 00 00 00 `  
+`[020|14] 00 00 00 00 00 00 00 00 `  
+`[021|15] 00 00 00 00 00 00 00 00 `  
+`[022|16] 00 00 00 00 00 00 00 00 `  
+`[023|17] 00 00 00 00 00 00 00 00 `  
+`[024|18] 00 00 00 00 00 00 00 00 `  
+`[025|19] 00 00 00 00 00 00 00 00 `  
+`[026|1A] 00 00 00 00 00 00 00 00 `  
+`[027|1B] 00 00 00 00 00 00 00 00 `  
+`[028|1C] 00 00 00 00 00 00 00 00 `  
+`[029|1D] 00 00 00 00 00 00 00 00 `  
+`[030|1E] 00 00 00 00 00 00 00 00 `  
+`[031|1F] 00 00 00 00 00 00 00 00 `  
+`[032|20] 00 00 00 00 00 00 00 00 `  
+`[033|21] 00 00 00 00 00 00 00 00 `  
+`[034|22] 00 00 00 00 00 00 00 00 `  
+`[035|23] 00 00 00 00 00 00 00 00 `  
+`[036|24] 00 00 00 00 00 00 00 00 `  
+`[037|25] 00 00 00 00 00 00 00 00 `  
+`[038|26] 00 00 00 00 00 00 00 00 `  
+`[039|27] 00 00 00 00 02 00 00 00`  
+
+The `01` in byte 2 is a pointer to the next block of 6 bytes with trend information and the `00` in byte 3 is a pointer to the next block of 6 bytes of history values to be written. Each of the data blocks consists of 6 bytes of data. There are
+
+* 16 trend data blocks for 
+   * the current value and 
+   * fifteen values for the last fifteen minutes and
+* 32 history data blocks for the last 8 hours, all fifteen minutes apart.
+
+The trend data blocks are stored from byte 4 in block 3 to byte 3 in block 15 (0x0F) and the history data blocks are stored from byte 4 in block 15 (0x0F) to byte 3 in block 39 (0x27).
+
+Furthermore there is a counter that counts up every minute in the two bytes 4 and 5 in block 39 (0x27). In this case after two minutes the counter is `02 00` which is `0x0002` (bytes have to be swapped).
+
+
+## Unkown Footer Section
+
+The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. It also has a crc in the first two bytes which is `58C7` in this case.
+
+`[no|hex] 00 01 02 03 04 05 06 07 `  
+`--------------------------------`         
+`[040|28] 58 C7 00 01 15 04 96 50 `  
+`[041|29] 14 07 96 80 5A 00 ED A6 `  
+`[042|2A] 12 13 1B C8 04 99 28 66 `  
