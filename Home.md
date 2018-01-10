@@ -16,7 +16,7 @@ The first section consists of three blocks of data.
 `[  1|01] 00 00 00 00 00 00 00 00 `  
 `[  2|02] 00 00 00 00 00 00 00 00 `  
 
-The first two bytes `FD 61` are the crc for this section. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
+The first two bytes `FD 61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code for crc calculation. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
 
     0x01 ... sensor not yet started
     0x02 ... sensor in warm up phase
