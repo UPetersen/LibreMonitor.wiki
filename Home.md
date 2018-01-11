@@ -4,7 +4,7 @@ Information on the FRAM
 
 # FRAM 
 
-The Freestyle Libre sensor uses a TI RF430TAL152H which has 244 blocks of FRAM that can be read via nfc using a normal read blocks command. The FRAM seems to be ordered in sections secured by a crc16 that comprise several blocks. We will go through the FRAM on a section per section basis. 
+The Freestyle Libre sensor uses a TI RF430TAL152H which has 244 blocks of 8 bytes each of FRAM that can be read via nfc using a normal read blocks command. The FRAM seems to be ordered in sections secured by a crc16 that comprise several blocks. We will go through the FRAM on a section per section basis. 
 
 ## Sensor State Section (Header)
 
@@ -16,16 +16,16 @@ The first section consists of three blocks of data.
 `[001|01] 00 00 00 00 00 00 00 00 `  
 `[002|02] 00 00 00 00 00 00 00 00 `  
 
-The first two bytes `FD61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code for crc calculation. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
+The first two bytes `FD61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code or [this](https://github.com/UPetersen/LibreMonitorRFduino/blob/master/LibreMonitorRFduino/src/crc16.ino) or [this](https://github.com/keencave/LBridge/blob/64e0b19d836951bc3a236aa6d4886a0633464374/LBridge_RFduino_170729_1647.ino#L2100) c code for crc calculation implementations. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
 
     0x01 ... sensor not yet started
     0x02 ... sensor in warm up phase
-    0x03 ... sensor ready and working
-    0x04 ... ??
-    0x05 ... sensor is expired
+    0x03 ... sensor ready and working (up to 14 days and twelve hours)
+    0x04 ... sensor expired (for the following twelve hours, FRAM data content does not change any more)
+    0x05 ... sensor shutdown
     0x06 ... sensor failure
 
-The meaning of all other bytes within this section is not yet understood.``
+The meaning of all other bytes within this section is not yet understood.
 
 ## Data Section (Body)
 
@@ -71,7 +71,7 @@ The data section contains the glucose data and some more yet unknown data. It ra
 `[038|26] 00 00 00 00 00 00 00 00 `  
 `[039|27] 00 00 00 00 02 00 00 00`  
 
-The `01` in byte 2 is a pointer to the next block of 6 bytes with trend information and the `00` in byte 3 is a pointer to the next block of 6 bytes of history values to be written. Each of the data blocks consists of 6 bytes of data. There are
+The `02` in byte 2 is a pointer to the next block of 6 bytes with trend information and the `00` in byte 3 is a pointer to the next block of 6 bytes of history values to be written. Each of the data blocks consists of 6 bytes of data. There are
 
 * 16 trend data blocks for 
    * the current value and 
@@ -97,3 +97,4 @@ The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. 
 # References
 1. Pierre Vandevenne was the first to investigate the Freestyle Libre data and did ground breaking work. See e.g. [this blog post](https://type1tennis.blogspot.de/2014/11/looking-at-libre-raw-data.html) as a starting point and also read his follow ups.
 2. Marcel Klug made (besides providing the community with [Liapp](https://play.google.com/store/apps/details?id=de.cm.liapp)) a nice [picture](http://www.marcelklug.de/2015/04/15/freestyle-libre-ein-offenes-buch/) that also explains the FRAM content.
+3. Courtesy to [Marek Macner](http://mareklibre.blogspot.com/), [@keencave](https://github.com/keencave)
