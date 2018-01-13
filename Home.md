@@ -141,4 +141,4 @@ Finally prepend "0" at the beginning an thus receive "0M00009DHCR" as the Freest
 # References
 1. Pierre Vandevenne was the first to investigate the Freestyle Libre data and did ground breaking work. See e.g. [this blog post](https://type1tennis.blogspot.de/2014/11/looking-at-libre-raw-data.html) as a starting point and also read his follow ups.
 2. Marcel Klug made (besides providing the community with [Liapp](https://play.google.com/store/apps/details?id=de.cm.liapp)) a nice [picture](http://www.marcelklug.de/2015/04/15/freestyle-libre-ein-offenes-buch/) that also explains the FRAM content.
-3. Courtesy to [Marek Macner](http://mareklibre.blogspot.com/), [@keencave](https://github.com/keencave)
+3. Courtesy to [Marek Macner](http://mareklibre.blogspot.com/), [@keencave](https://github.com/keencave).
