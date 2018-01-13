@@ -94,6 +94,50 @@ The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. 
 `[042|2A] 12 13 1B C8 04 99 28 66 `  
 
 
+
+# Serial Number
+
+The serial number of a Freestyle Libre sensor can be derived from its uid one gets with a NFC reading. The numbers an letters of the serial number are coded in a compressed scheme that uses only 32 numbers and letters, by omitting the letters B, I, O and S. This information is stored in consecutive units of five bits (decimal 0 to 31). The encding thus is as follows:
+
+     index: 0 1 2 3 4 5 6 7 8 9 10     11 12 13 14 15 16     17 18 19 20 21     22 23 24      25 26 27 28 29 30 31
+     char:  0 1 2 3 4 5 6 7 8 9  A (B)  C  D  E  F  G  H (I)  J  K  L  M  N (O)  P  Q  R (S)   T  U  V  W  X  Y  Z
+
+## Example:
+
+Uid is `E0 07 A0 00 00 25 90 5E`, and the corresponding serial number is "0M00009DHCR". The first two bytes of the uid are standard bytes containing the manufacturer code, where `0x07` denotes "Texas Instruments Tag-it™" according to [wikipedia](https://en.wikipedia.org/wiki/ISO/IEC_15693), and are omitted in the further calculation.
+
+      E0 07 A0 00 00 25 90 5E
+      \   / \              /
+       -+-   -----+--------
+        |         |
+        |         +-- This part encodes the Freestyle Libre serial number
+        +-- Standard first two bytes, where 0x07 is the code for "Texas Instruments Tag-it™"
+
+To retrieve the serial number convert the part without `E0 07`, i.e. `A0 00 00 25 90 5E` to binary representation:
+
+      A    0     0    0     0    0     2    5     9    0     5    E
+      1010 0000  0000 0000  0000 0000  0010 0101  1001 0000  0101 1110
+
+Add to binary zeros at the end and then split this binary array in units of five bits length from the beginning. Calculate the corresponding decimal integer for each five bits unit and retreive the corresponding char from the table above:
+
+    +--  1010 0000  0000 0000  0000 0000  0010 0101  1001 0000  0101 1110   + 00
+    |
+    +->  10100 00000 00000 00000 00000 01001 01100 10000 01011 11000
+           |     |     |     |     |     |     |     |     |     |
+           |     |     |     |     |     |     |     |     |     +- = 24 -> "R"
+           |     |     |     |     |     |     |     |     +------- = 11 -> "C"
+           |     |     |     |     |     |     |     +------------- = 16 -> "H"
+           |     |     |     |     |     |     +------------------- = 12 -> "D"
+           |     |     |     |     |     +------------------------- =  9 -> "9"
+           |     |     |     |     +------------------------------- =  0 -> "0"
+           |     |     |     +------------------------------------- =  0 -> "0"
+           |     |     +------------------------------------------- =  0 -> "0"
+           |     +------------------------------------------------- =  0 -> "0"
+           +------------------------------------------------------- = 20 -> "M"
+
+Finally prepend "0" at the beginning an thus receive "0M00009DHCR" as the Freestyle Libre serial number in this example.
+
+
 # References
 1. Pierre Vandevenne was the first to investigate the Freestyle Libre data and did ground breaking work. See e.g. [this blog post](https://type1tennis.blogspot.de/2014/11/looking-at-libre-raw-data.html) as a starting point and also read his follow ups.
 2. Marcel Klug made (besides providing the community with [Liapp](https://play.google.com/store/apps/details?id=de.cm.liapp)) a nice [picture](http://www.marcelklug.de/2015/04/15/freestyle-libre-ein-offenes-buch/) that also explains the FRAM content.
