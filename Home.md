@@ -1,10 +1,10 @@
 Welcome to the LibreMonitor wiki!
 
-Information on the FRAM
+The Freestyle Libre sensor uses a TI RF430TAL152H chip, see [Vandevenne](http://type1tennis.blogspot.de/2014/11/abbott-freestyle-libre-dexcom-g4-sensor.html). Some of its data can be read via NFC (ISO 15693). The following text describes some of the data content.
 
 # FRAM 
 
-The Freestyle Libre sensor uses a TI RF430TAL152H which has 244 blocks of 8 bytes each of FRAM that can be read via nfc using a normal read blocks command. The FRAM seems to be ordered in sections secured by a crc16 that comprise several blocks. We will go through the FRAM on a section per section basis. 
+The Freestyle Libre sensor's TI RF430TAL152H has 244 blocks of 8 bytes each of FRAM that can be read via nfc using a normal read blocks command. The FRAM is ordered into sections that comprise several blocks. Each section is secured by a arc 16 in the first two bytes. We will go through the FRAM on a section per section basis. 
 
 ## Sensor State Section (Header)
 
