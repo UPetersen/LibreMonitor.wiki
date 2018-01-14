@@ -96,6 +96,39 @@ The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. 
      041 |  29 | 14 07 96 80 5A 00 ED A6
      042 |  2A | 12 13 1B C8 04 99 28 66
 
+## Remaining Sections
+
+The remaining blocks have unknown content that might be code or data. Playing around a little bit with the crc algorithm on finds that there is a crc in the first two bytes of block 43 (0x2B), `9E 42` in this case, that secures the bytes from block 43 (0x2B) to block 237 (0xED). 
+
+      block no |      FRAM bytes
+     dec | hex | 00 01 02 03 04 05 06 07
+    -----+-----+------------------------
+      43 |  2B | 9E 42 21 83 F2 90 07 00 
+      44 |  2C | 06 08 02 24 0C 43 17 3C 
+      45 |  2D | C2 43 08 08 B2 40 DF 00 
+      46 |  2E | 08 08 D2 42 A2 F9 08 08 
+      47 |  2F | D2 42 A3 F9 08 08 0C 41 
+    
+                 ...
+    
+     235 |  EB | AB AB 2C 5A A4 00 CA FB 
+     236 |  EC | A3 00 56 5A A2 00 BA F9 
+     237 |  ED | A1 00 24 57 A0 00 AB AB 
+
+Unfortunately I could not find a crc for the rest of data from block 238 (0xEE) to block 243 (0xF3).
+
+      block no |      FRAM bytes
+     dec | hex | 00 01 02 03 04 05 06 07
+    -----+-----+------------------------
+     238 |  EE | 00 00 00 00 FF FF FF FF 
+     239 |  EF | 20 00 71 62 00 00 00 00 
+     240 |  F0 | 00 00 00 00 00 00 00 00 
+     241 |  F1 | 00 00 AE 5C 00 00 A8 57 
+     242 |  F2 | 00 00 28 4E 68 45 00 00 
+     243 |  F3 | DC 5F AE 5A 7A 5A DA 50 
+
+
+
 
 
 # Serial Number
