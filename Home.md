@@ -85,7 +85,7 @@ The trend data blocks are stored from byte 4 in block 3 to byte 3 in block 15 (0
 Furthermore there is a counter that counts up every minute in the two bytes 4 and 5 in block 39 (0x27). In this case after two minutes the counter is `02 00` which is `0x0002` (bytes have to be swapped).
 
 
-## Unkown Footer Section
+## Footer Section
 
 The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. It also has a crc in the first two bytes which is `58C7` in this case.
 
