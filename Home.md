@@ -98,7 +98,7 @@ The next section from byte 40 (0x28) to byte 42 (0x2B) has yet unknown content. 
 
 ## Remaining Sections
 
-The remaining blocks have unknown content that might be code or data. Playing around a little bit with the crc algorithm on finds that there is a crc in the first two bytes of block 43 (0x2B), `9E 42` in this case, that secures the bytes from block 43 (0x2B) to block 237 (0xED). 
+The remaining blocks have unknown content that might be code or data. Playing around a little bit with the crc algorithm one finds that there is a crc in the first two bytes of block 43 (0x2B), `9E 42` in this case, that secures the bytes from block 43 (0x2B) to block 237 (0xED). 
 
       block no |      FRAM bytes
      dec | hex | 00 01 02 03 04 05 06 07
