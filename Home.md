@@ -17,7 +17,7 @@ The first section consists of three blocks of data.
      001 |  01 | 00 00 00 00 00 00 00 00  
      002 |  02 | 00 00 00 00 00 00 00 00
 
-The first two bytes `FD61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code or [this](https://github.com/UPetersen/LibreMonitorRFduino/blob/master/LibreMonitorRFduino/src/crc16.ino) or [this](https://github.com/keencave/LBridge/blob/64e0b19d836951bc3a236aa6d4886a0633464374/LBridge_RFduino_170729_1647.ino#L2100) c code for crc calculation implementations. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
+The first two bytes `FD61` are the crc for this section. See [this](https://github.com/UPetersen/LibreMonitor/blob/master/LibreMonitor/Model/CRC.swift) swift code or [this](https://github.com/UPetersen/LibreMonitorRFduino/blob/master/LibreMonitorRFduino/src/crc16.ino) or [this](https://github.com/keencave/LBridge/blob/64e0b19d836951bc3a236aa6d4886a0633464374/LBridge_RFduino_170729_1647.ino#L2100) c code for crc calculation implementations. There is also a [swift playground](https://github.com/UPetersen/CRCPlayground) you can use to toy around with the crc calculations. Byte 0x04 denotes the current state of the sensor. The following states have been observed:
 
     0x01 ... sensor not yet started
     0x02 ... sensor in warm up phase
