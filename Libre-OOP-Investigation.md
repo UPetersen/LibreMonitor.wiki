@@ -196,4 +196,9 @@ The first investigation is on whether the blood glucose values of the LibreOOP a
 |5000|	8813C8D45B00|	501|
 |5200|	5014C8D45B00|	501|
 
+![text](https://github.com/UPetersen/LibreMonitor/blob/master/LinearResponseToRawGlucose.png)
+
+OOP returns values between 39 and 501. The response is linear from 40 to 500 mg/dl. The values 39 and 501 mg/dl denote the lower and upper threshold, so 39 mg/dl is the infamous „LO“ and 501 mg/dl probably denote „HI“. (I never experienced such high values myself, so this is a guess). For the linear range the relationship can be calculated to
+
+glucose = slope * raw - offset
 
