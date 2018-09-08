@@ -198,7 +198,31 @@ The first investigation is on whether the blood glucose values of the LibreOOP a
 
 ![text](https://github.com/UPetersen/LibreMonitor/blob/master/LinearResponseToRawGlucose.png)
 
-OOP returns values between 39 and 501. The response is linear from 40 to 500 mg/dl. The values 39 and 501 mg/dl denote the lower and upper threshold, so 39 mg/dl is the infamous „LO“ and 501 mg/dl probably denote „HI“. (I never experienced such high values myself, so this is a guess). For the linear range the relationship can be calculated to
+OOP returns values between 39 and 501 mgl/dl. The response is linear from 40 to 500 mg/dl. The values 39 and 501 mg/dl denote the lower and upper threshold, so 39 mg/dl is the infamous „LO“ and 501 mg/dl probably denotes „HI“. (I never experienced such high values myself, so this is a guess). For the linear range the relationship can be calculated using the formula
 
-glucose = slope * raw - offset
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope * raw - offset
+
+where glucose denotes the blood glucose returned by LibreOOP, raw denotes the raw glucose (input). Slope and offset can be calculated from two data sets [(raw<sub>1</sub>; glucose<sub>1</sub>); (raw<sub>2</sub>; glucose_<sub>2</sub>)] as
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (glucose<sub>2</sub> - glucose<sub>1</sub>) / (raw<sub>2</sub> - raw<sub>1</sub>) 
+
+and 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = glucose<sub>2</sub> + slope * raw<sub>2</sub>
+
+which in this case using [(700; 58);(3000; 318)] yields 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (318 mg/dl - 58 mg/dl) / (3000 - 700) = 0.113 mg/dl
+
+and 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = 318 mg/dl - slope * 3000 = -21.1 mg/dl.
+
+and finally
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = 0.113 mg/dl * raw -21.1 mgl/dl.
+
+Up till now, it can only be stated that this result holds for 0xC8D45B00 as the remaining four bytes being identical for each input record. Does it also hold for variations of the remaining four bytes, i.e. different temperatures?
+
+To be continued ...
 
