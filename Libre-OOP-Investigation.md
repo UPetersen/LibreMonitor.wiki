@@ -1,6 +1,6 @@
 The following paragraphs describe an investigation into temperature dependance of the Freestyle Libre data.
 
-## Method ##
+# Method 
 
 
 [SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb) by @dabear allows to feed the original Abbott algorithm with real data from a sensor and then returns the correct glucose value(s). But SwiftLibreOOPWeb can also be fed with artificial data to investigate how the Abbott algorithm works. This is used for the following analyses. SwiftLibreOOPWeb uses @tzachi-dar’s [LibreOOPAlgorithm](https://github.com/tzachi-dar/LibreOOPAlgorithm) running on an Android phone. 
@@ -19,7 +19,7 @@ The state vector returned by the OOP algorithm is to be used as input state vect
 
 In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the very same 6 bytes for one set of glucose data are used for each of the 32 history and each of the 16 trend data sets. That means the body part of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Contrary to that, header and footer data are taken from an existing sensor. 
 
-# Example #  
+## Example   
 
 The six bytes shall be 
 
@@ -36,4 +36,70 @@ Thereof being `0xe803` the raw glucose value. Its decimal value can be calculate
 
 The remaining four bytes `0xc8d45b00` contain temperature related data and some possible flags and were taken from a reading of a normal sensor. 
 
-Furthermore, data for header and footer is needed, which is also taken from some real sensor reading. The complete test input data then is:
+Furthermore, data for header and footer is needed, which is also taken from some real sensor reading. The complete test input data then is in hex:
+
+##### Header bytes 
+
+    2d b7 c8 15 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+
+##### Body bytes (with some comments)
+
+    11 d6 08 10          -> crc and trend and history index
+    e8 03 c8 d4 5b 00    -> record of six bytes of one trend glucose reading
+    e8 03 c8 d4 5b 00    -> dito
+    e8 03 c8 d4 5b 00    -> ...
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00    -> last record of trend glucose reading
+    e8 03 c8 d4 5b 00    -> record of six bytes of one history glucose reading 
+    e8 03 c8 d4 5b 00    -> dito
+    e8 03 c8 d4 5b 00    -> ...
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00 
+    e8 03 c8 d4 5b 00    -> last record of history glucose reading
+    d9 11 00 00          -> minute counter and last two bytes which seem always zero
+
+
+##### Footer bytes
+    ad 71 00 00 da 03 a3 50 14 07 96 80 5a 00 ed a6 0a 81 1a e9 04 ae 2c 70 
+
+##### Input state vector:
+    ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+
+This is the default value for an input state vector according to [SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb).
