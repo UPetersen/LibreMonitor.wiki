@@ -18,3 +18,14 @@ SwiftLibreOOPWeb then returns the following as output:
 The state vector returned by the OOP algorithm is to be used as input state vector for the next set/reading of FRAM data. This provides some smoothing of otherwise sometimes „jumpy“ data. [citation needed -> @dabear?]
 
 In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the very same 6 bytes for one set of glucose data are used for each of the 32 history and each of the 16 trend data sets. That means the body part of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Contrary to that, header and footer data are taken from an existing sensor. 
+
+# Example #  
+
+The six bytes shall be 
+
+	0x e8 03 c8 d4 5b 00
+
+Thereof being 
+      0xe803 
+the raw glucose value. The remains four bytes  0xc8d45b00 represent temperature and some possible flags and were taken from a reading of a normal sensor reading. Furthermore, data for header and footer is needed, which is also taken an from some real sensor reading. The complete test input data then is:
+
