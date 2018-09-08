@@ -25,5 +25,14 @@ The six bytes shall be
 
 	0x e8 03 c8 d4 5b 00
 
-Thereof being `0xe803` the raw glucose value. The remaining four bytes `0xc8d45b00` contain temperature and some possible flags and were taken from a reading of a normal sensor. Furthermore, data for header and footer is needed, which is also taken from some real sensor reading. The complete test input data then is:
+Thereof being `0xe803` the raw glucose value. Its decimal value can be calculated like this:
 
+	0x e8 03 c8 d4 5b 00
+           \   / 
+            -+------> 0x03e8 -------------------> 0x03e8 ----------> 1000
+               swap            mask with 0x3FFF           decimal
+          
+
+The remaining four bytes `0xc8d45b00` contain temperature related data and some possible flags and were taken from a reading of a normal sensor. 
+
+Furthermore, data for header and footer is needed, which is also taken from some real sensor reading. The complete test input data then is:
