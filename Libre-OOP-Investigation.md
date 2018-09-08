@@ -157,6 +157,43 @@ LibreOOP does not return trend blood glucose values but uses the trend (input) d
 
 # Linearity of raw glucose values 
 
-The first investigation is on whether the blood glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining bytes remain the same, i.e. for the same temperature and same other flag values. Therefore, the raw values [700, 1000, 1500, 2000, 2500, 3000] are used as input with the same remaining four bytes 0xC8D45B00 (as above) in each run. The table and the graph below show the input and the corresponding blood glucose values returned by LibreOOP. 
+The first investigation is on whether the blood glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining bytes remain the same, i.e. for the same temperature and same other flag values. Therefore, the raw values from 700 to 5200 are used as input with the same remaining four bytes 0xC8D45B00 (as above) in each run. The table and the graph below show the input and the corresponding blood glucose values returned by LibreOOP. 
+
+| raw glucose | therefrom constructed record of six bytes | blood glucose returned by LibreOOP |
+| :-----: | :-----: | :-----: |
+|300|	2C01C8D45B00|	39|
+|400|	9001C8D45B00|	39|
+|500|	F401C8D45B00|	39|
+|600|	5802C8D45B00|	46|
+|700|	BC02C8D45B00|	58|
+|800|	2003C8D45B00|	69|
+|900|	8403C8D45B00|	80|
+|1000|	E803C8D45B00|	92|
+|1100|	4C04C8D45B00|	103|
+|1200|	B004C8D45B00|	114|
+|1300|	1405C8D45B00|	126|
+|1400|	7805C8D45B00|	137|
+|1500|	DC05C8D45B00|	148|
+|1600|	4006C8D45B00|	160|
+|1700|	A406C8D45B00|	171|
+|1800|	0807C8D45B00|	182|
+|1900|	6C07C8D45B00|	194|
+|2000|	D007C8D45B00|	205|
+|2200|	9808C8D45B00|	228|
+|2400|	6009C8D45B00|	250|
+|2600|	280AC8D45B00|	273|
+|2800|	F00AC8D45B00|	296|
+|3000|	B80BC8D45B00|	318|
+|3200|	800CC8D45B00|	341|
+|3400|	480DC8D45B00|	364|
+|3600|	100EC8D45B00|	386|
+|3800|	D80EC8D45B00|	409|
+|4000|	A00FC8D45B00|	432|
+|4200|	6810C8D45B00|	454|
+|4400|	3011C8D45B00|	477|
+|4600|	F811C8D45B00|	500|
+|4800|	C012C8D45B00|	501|
+|5000|	8813C8D45B00|	501|
+|5200|	5014C8D45B00|	501|
 
 
