@@ -1,0 +1,20 @@
+The following paragraphs describe an investigation into temperature dependance of the Freestyle Libre data.
+
+## Method ##
+
+
+[SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb) by @dabear allows to feed the original Abbott algorithm with real data from a sensor and then returns the correct glucose value(s). But SwiftLibreOOPWeb can also be fed with artificial data to investigate how the Abbott algorithm works. This is used for the following analyses. SwiftLibreOOPWeb uses @tzachi-dar’s [LibreOOPAlgorithm](https://github.com/tzachi-dar/LibreOOPAlgorithm) running on an Android phone. 
+
+SwiftLibreOOPWeb needs the following data as input:
+
+* FRAM data of the Freestyle Libre sensor, i.e. header, body and footer bytes, as described in this wiki, and
+* a state vector containing 24 bytes of data.
+
+SwiftLibreOOPWeb then returns the following as output: 
+* The current glucose value with corresponding error flag and minute counter,
+* 32 sets of history data for the last eight hours, each with glucose value, error flag and minute counter, and
+* a new state vector.
+
+The state vector returned by the OOP algorithm is to be used as input state vector for the next set/reading of FRAM data. This provides some smoothing of otherwise sometimes „jumpy“ data. [citation needed -> @dabear?]
+
+In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the very same 6 bytes for one set of glucose data are used for each of the 32 history and each of the 16 trend data sets. That means the body part of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Contrary to that, header and footer data are taken from an existing sensor. 
