@@ -288,9 +288,41 @@ The results look linear, but focusing on just the results for raw glucose = 700 
 
 The points are not exactly on a straight line due to the fact, that the LibreOOP algorithm only returns integer numbers without any fractional digits. But as can be seen the linearity assumption is a good approximation. 
 
-To sum up, we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. This property can be used to linearly approximate slope and offset from the table above with respect to raw temperature, allowing to calculate the general slope and offset for a certain temperature. The calculation is 
+To sum up, we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. This property can be used to linearly approximate slope and offset from the table above with respect to raw temperature, allowing to calculate the general slope and offset for a certain temperature. Then, glucose can be calculated as
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)
+
+Where slope(raw_temperature) itself is a linear approximation and is calculated from two sets of data [(raw_temperature_1;slope_1); (raw_temperature_2;slope_2)], e.g. [(7214; 0.113); (5816; 0.0962)] as
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
+
+where 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>) = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
+
+
+and 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope = slope<sub>2</sub> + slope_slope * raw_temperature<sub>2</sub> =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
+
+So finally one gets
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = 0,000015084 * raw_temperature + 0,005582963620228.
+
+
+... to be continued ...
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
+
+
+ calculation is 
+
+
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_gen = slope_slope_raw * raw_temperature + offset_slope_raw
+
+
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_gen = slope_offset_raw * raw_temperature + offset_offset_raw
 
 
