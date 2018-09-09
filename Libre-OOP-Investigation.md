@@ -249,7 +249,7 @@ Additionally, the last four bytes of the well known example record from above is
 
 Example: The table below shows complete six byte records built from the above set of four remaining bytes for a raw glucose value of 700 (0xBC02) and the corresponding raw temperature values:
 
-|record of six bytes of raw data|raw temperature in decimal calculated from byte three and four|
+|Record of six bytes of raw data|Raw temperature in decimal calculated from byte three and four|
 |:---:|:---:|
 |0x BC 02 C8 D4 5B 00|7124|
 |0x BC 02 C8 14 99 00|6420|
@@ -257,14 +257,14 @@ Example: The table below shows complete six byte records built from the above se
 |0x BC 02 C8 00 D8 00|6144|
 |0x BC 02 C8 B8 96 00|5816| 
 
-|record of six bytes of raw data|`0x BC 02 C8 D4 5B 00`|0x BC 02 C8 14 99 00|0x BC 02 C8 9C 58 00|0x BC 02 C8 00 D8 00|0x BC 02 C8 B8 96 00|
+|Record of six bytes of raw data|`0x BC 02 C8 D4 5B 00`|0x BC 02 C8 14 99 00|0x BC 02 C8 9C 58 00|0x BC 02 C8 00 D8 00|0x BC 02 C8 B8 96 00|
 |:---:|:---:|:---:|:---:|:---:|:---:|
-|raw temperature in decimal calculated from byte three and four|7124|6420|6300|6144|5816| 
+|Raw temperature in decimal calculated from byte three and four|7124|6420|6300|6144|5816| 
 
 
 In a first step the LibreOOP glucose values are calculated for raw glucose values of 700, 1000, 1500, 2000, 2500, and 3000 (a subset of what was used above) and this for all of the five different temperatures. The results are given in the table and picture below.
 
-| raw glucose | glucose for raw temperature 7214 | glucose for raw temperature 6420 | glucose for raw temperature 6300 | glucose for raw temperature 6144 | glucose for raw temperature 5816 |
+| Raw glucose | Glucose for raw temperature 7214 | Glucose for raw temperature 6420 | Glucose for raw temperature 6300 | Glucose for raw temperature 6144 | Glucose for raw temperature 5816 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 |700	|58	|50	|49	|47	|44|
 |1000	|92	|81	|79	|77	|72|
@@ -273,7 +273,48 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 |2500	|262	|235	|230	|224	|211|
 |3000	|318	|286	|280	|273	|257|
 
+As can be seen, the relationship is linear for each temperature set. Thus it is possible to calculate slope and offset for each of the set, which yields
 
+| Raw temperature | 7214 |  6420 |  6300 |  6144 |  5816 |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+|Slope	|0,1130	|0,1026	|0,1004	|0,0983	|0,0926|
+|Offset 	|-21,1304	|-21,8261	|-21,3043	|-21,7826	|-20,8261|
+
+The offsets are pretty much in the same range, but the slopes are different. So there is no general slope that can be just easily used independently of temperature (as is already obvious from the line graph). 
+
+The „transposed“ question is, whether the glucose values are linear with respect to raw temperature. The following picture shows the corresponding graph, where the glucose values are printed over raw temperature. 
+
+The results look linear, but focusing on just the results for raw glucose = 700 one gets the following graph.
+
+The points are not exactly on a straight line due to the fact, that the LibreOOP algorithm only returns integer numbers without any fractional digits. But as can be seen the linearity assumption is a good approximation. 
+
+To sum up, we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. This property can be used to linearly approximate slope and offset from the table above with respect to raw temperature, allowing to calculate the general slope and offset for a certain temperature. The calculation is 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_gen = slope_slope_raw * raw_temperature + offset_slope_raw
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_gen = slope_offset_raw * raw_temperature + offset_offset_raw
+
+
+
+
+The general slope as a function of raw temperature can be calculated from two data sets [(raw_temperature<sub>1</sub>; slope<sub>1</sub>); (raw_temperature<sub>2</sub>; slope_<sub>2</sub>)] as
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_t = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>) 
+
+and 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_t = offset<sub>2</sub> + slope_t * raw_temperature<sub>2</sub>
+
+which in this case using [(700; 58);(3000; 318)] yields 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (318 mg/dl - 58 mg/dl) / (3000 - 700) = 0.113 mg/dl
+
+and 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_t = 318 mg/dl - slope * 3000 = -21.1 mg/dl.
+
+and finally
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = 0.113 mg/dl * raw -21.1 mgl/dl.
 
 
 
