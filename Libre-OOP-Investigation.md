@@ -273,7 +273,7 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 |2500	|262	|235	|230	|224	|211|
 |3000	|318	|286	|280	|273	|257|
 
-As can be seen, the relationship is linear for each temperature set. Thus it is possible to calculate slope and offset for each of the set, which yields
+As can be seen, the relationship is linear for each temperature set. Thus it is possible to calculate slope and offset for each set, which yields
 
 | Raw temperature | 7214 |  6420 |  6300 |  6144 |  5816 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -288,25 +288,30 @@ The results look linear, but focusing on just the results for raw glucose = 700 
 
 The points are not exactly on a straight line due to the fact, that the LibreOOP algorithm only returns integer numbers without any fractional digits. But as can be seen the linearity assumption is a good approximation. 
 
-To sum up, we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. This property can be used to linearly approximate slope and offset from the table above with respect to raw temperature, allowing to calculate the general slope and offset for a certain temperature. Then, glucose can be calculated as
+To sum up: we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. The following graphs shows the individual slope and offset for each raw temperature. 
+
+
+Slope is also linear. Although offset does not look really linear, the deviations are within +- 1 mg/dl and can thus be considered minor.  
+
+So in order to include raw temperature into an algorithm, slope and offset are linearly interpolated with respect to raw temperature, which then allows for glucose calculation using raw temperature and raw glucose from
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)
 
-Where slope(raw_temperature) itself is a linear approximation 
+Where slope(raw_temperature) itself is derived from the linear approximation 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope<sub>slope</sub> * raw_temperature + offset<sub>slope</sub>
 
-and is calculated from two sets of data [(raw_temperature_1; slope_1); (raw_temperature_2;s lope_2)], e.g. [(7214; 0.113); (5816; 0.0962)] as
+and is calculated from two sets of data [(raw_temperature<sub>1</sub>; slope<1>slope</sub>); (raw_temperature<2>slope</sub>; slope<sub>s2</sub>)], e.g. [(5816; 0.0962); (7214; 0.113)] as
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>)
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
 
 and 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope = slope<sub>2</sub> + slope_slope * raw_temperature<sub>2</sub> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> = slope<sub>2</sub> + slope<sub>slope</sub> * raw_temperature<sub>2</sub> 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
 
 and one finally gets
 
