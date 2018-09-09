@@ -257,11 +257,6 @@ Example: The table below shows complete six byte records built from the above se
 |0x BC 02 C8 00 D8 00|6144|
 |0x BC 02 C8 B8 96 00|5816| 
 
-|Record of six bytes of raw data|`0x BC 02 C8 D4 5B 00`|0x BC 02 C8 14 99 00|0x BC 02 C8 9C 58 00|0x BC 02 C8 00 D8 00|0x BC 02 C8 B8 96 00|
-|:---:|:---:|:---:|:---:|:---:|:---:|
-|Raw temperature in decimal calculated from byte three and four|7124|6420|6300|6144|5816| 
-
-
 In a first step the LibreOOP glucose values are calculated for raw glucose values of 700, 1000, 1500, 2000, 2500, and 3000 (a subset of what was used above) and this for all of the five different temperatures. The results are given in the table and picture below.
 
 | Raw glucose | Glucose for raw temperature 7124 [mg/dl] | Glucose for raw temperature 6420 [mg/dl] | Glucose for raw temperature 6300 [mg/dl] | Glucose for raw temperature 6144 [mg/dl] | Glucose for raw temperature 5816 [mg/dl] |
@@ -324,59 +319,21 @@ and one finally gets
 
 Slope<sub>offset</sub> and offset<sub>offset</sub> are are calculated similarly from two sets of data [(raw_temperature<sub>1</sub>; offset<sub>1</sub>); (raw_temperature<sub>2</sub>; offset<sub>2</sub>)] (using libre office), e.g. [(5816; -20.8261); (7124; -21.1304)] as
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>offset</sub> = -0,0002327
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>offset</sub> = -19,47
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>offset</sub> = -0.0002327
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>offset</sub> = -19.47
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0,0002327
- * raw_temperature -19,47 
+and finally 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0.0002327 * raw_temperature -19.47
 .
 
 
 
 
 ... to be continued ...
+- check signs
+- include pictures
+- Compare results of algorithm to LibreOOP values.
 
 
 
-
-
-
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
-
-
- calculation is 
-
-
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_gen = slope_slope_raw * raw_temperature + offset_slope_raw
-
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_gen = slope_offset_raw * raw_temperature + offset_offset_raw
-
-
-
-
-The general slope as a function of raw temperature can be calculated from two data sets [(raw_temperature<sub>1</sub>; slope<sub>1</sub>); (raw_temperature<sub>2</sub>; slope_<sub>2</sub>)] as
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_t = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>) 
-
-and 
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_t = offset<sub>2</sub> + slope_t * raw_temperature<sub>2</sub>
-
-which in this case using [(700; 58);(3000; 318)] yields 
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (318 mg/dl - 58 mg/dl) / (3000 - 700) = 0.113 mg/dl
-
-and 
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_t = 318 mg/dl - slope * 3000 = -21.1 mg/dl.
-
-and finally
-
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = 0.113 mg/dl * raw -21.1 mgl/dl.
-
-
-
-To be continued ...
