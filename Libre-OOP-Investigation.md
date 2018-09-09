@@ -15,7 +15,7 @@ SwiftLibreOOPWeb then returns the following as output:
 * 32 sets of history data for the last eight hours, each with blood glucose value, error flag and minute counter, and
 * a new state vector.
 
-The state vector returned by the OOP algorithm is to be used as input state vector for the next set/reading of FRAM data. This provides some smoothing of otherwise sometimes „jumpy“ data. [citation needed -> @dabear?]
+The state vector returned by the OOP algorithm is to be used as input state vector for the next set/reading of FRAM data. This provides some smoothing of otherwise sometimes „jumpy“ data, see [here](https://github.com/tzachi-dar/LibreOOPAlgorithm/pull/4).
 
 In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the record of six bytes for one set of glucose data is used for each of the 32 history and each of the 16 trend data sets. That means the body part of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Otherwise (wrong crc) LibreOOP will return an error and no useful results. 
 
@@ -341,5 +341,4 @@ and finally
 - check signs
 - Compare results of algorithm to LibreOOP values
 - discussion
-
 
