@@ -257,8 +257,23 @@ Example: The table below shows complete six byte records built from the above se
 |0x BC 02 C8 00 D8 00|6144|
 |0x BC 02 C8 B8 96 00|5816| 
 
+|record of six bytes of raw data|`0x BC 02 C8 D4 5B 00`|0x BC 02 C8 14 99 00|0x BC 02 C8 9C 58 00|0x BC 02 C8 00 D8 00|0x BC 02 C8 B8 96 00|
+|:---:|:---:|:---:|:---:|:---:|:---:|
+|raw temperature in decimal calculated from byte three and four|7124|6420|6300|6144|5816| 
+
+
 In a first step the LibreOOP glucose values are calculated for raw glucose values of 700, 1000, 1500, 2000, 2500, and 3000 (a subset of what was used above) and this for all of the five different temperatures. The results are given in the table and picture below.
 
+	 C8D45B00	 C8149900	 C89C5800	 C800D800	 C8B89600
+
+|      |7124	|6420	|6300	|6144	|5816|
+|:-:|:-:|:-:|:-:|:-:|:-:|
+|700	|58	|50	|49	|47	|44|
+|1000	|92	|81	|79	|77	|72|
+|1500	|148	|132	|129	|126	|118|
+|2000	|205	|183	|180	|175	|165|
+|2500	|262	|235	|230	|224	|211|
+|3000	|318	|286	|280	|273	|257|
 
 
 
