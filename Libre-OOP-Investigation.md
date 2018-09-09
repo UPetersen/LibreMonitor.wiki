@@ -292,20 +292,23 @@ To sum up, we have a linear response on raw glucose variations, when raw tempera
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)
 
-Where slope(raw_temperature) itself is a linear approximation and is calculated from two sets of data [(raw_temperature_1;slope_1); (raw_temperature_2;slope_2)], e.g. [(7214; 0.113); (5816; 0.0962)] as
+Where slope(raw_temperature) itself is a linear approximation 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
 
-where 
+and is calculated from two sets of data [(raw_temperature_1; slope_1); (raw_temperature_2;s lope_2)], e.g. [(7214; 0.113); (5816; 0.0962)] as
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>) = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>)
 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope_slope = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
 
 and 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope = slope<sub>2</sub> + slope_slope * raw_temperature<sub>2</sub> =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope = slope<sub>2</sub> + slope_slope * raw_temperature<sub>2</sub> 
 
-So finally one gets
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset_slope =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
+
+and one finally gets
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = 0,000015084 * raw_temperature + 0,005582963620228.
 
