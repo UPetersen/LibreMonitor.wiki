@@ -297,21 +297,26 @@ So in order to include raw temperature into an algorithm, slope and offset are l
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)
 
-Where slope(raw_temperature) itself is derived from the linear approximation 
+Where slope(raw_temperature) and offset(raw_temperature) itself are derived from the linear approximation 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope<sub>slope</sub> * raw_temperature + offset<sub>slope</sub>
 
-and is calculated from two sets of data [(raw_temperature<sub>1</sub>; slope<1>slope</sub>); (raw_temperature<2>slope</sub>; slope<sub>s2</sub>)], e.g. [(5816; 0.0962); (7214; 0.113)] as
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = slope<sub>offset</sub> * raw_temperature + offset<sub>offset</sub>.
+
+One could argue whether it would be easier to just use a constant offset, but the more general approach is used here. 
+
+Slope<sub>slope</sub> is calculated from two sets of data [(raw_temperature<sub>1</sub>; slope<1>slope</sub>); (raw_temperature<2>slope</sub>; slope<sub>s2</sub>)], e.g. [(5816; 0.0962); (7214; 0.113)] as
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>)
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (0.0962 - 0.113) / (5816 - 7214) = 0,000015084
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (0.113 - 0.0962) / (7214 - 5816) = 0,00001563
 
 and 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> = slope<sub>2</sub> + slope<sub>slope</sub> * raw_temperature<sub>2</sub> 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> =  0.0962 + 0,000015084 * 5816 = 0,005582963620228
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> =  0.113 + 0,000015632 * 7214 = 0,001746
+
 
 and one finally gets
 
