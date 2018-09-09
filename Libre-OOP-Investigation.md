@@ -268,6 +268,8 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 |2500	|262	|235	|230	|224	|211|
 |3000	|318	|286	|280	|273	|257|
 
+![text](https://github.com/UPetersen/LibreMonitor/blob/master/GlucoseVsRawForDifferentTemperatures.png)
+
 As can be seen, the relationship is linear for each temperature set. Thus it is possible to calculate slope and offset for each set, which yields
 
 | Raw temperature | 7124 |  6420 |  6300 |  6144 |  5816 |
@@ -279,12 +281,17 @@ The offsets are pretty much in the same range, but the slopes are different. So 
 
 The „transposed“ question is, whether the glucose values are linear with respect to raw temperature. The following picture shows the corresponding graph, where the glucose values are printed over raw temperature. 
 
+![text](https://github.com/UPetersen/LibreMonitor/blob/master/GlucoseVsRawTemperatureForDifferentRawGlucoses.png)
+
 The results look linear, but focusing on just the results for raw glucose = 700 one gets the following graph.
+
+![text](https://github.com/UPetersen/LibreMonitor/blob/master/GlucoseVsRawTemperatureForRawGlucose700.png)
 
 The points are not exactly on a straight line due to the fact, that the LibreOOP algorithm only returns integer numbers without any fractional digits. But as can be seen the linearity assumption is a good approximation. 
 
 To sum up: we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. The following graphs shows the individual slope and offset for each raw temperature. 
 
+![text](https://github.com/UPetersen/LibreMonitor/blob/master/SlopeAndOffsetVsRawTemperature.png)
 
 Slope is also linear. Although offset does not look really linear, the deviations are within +- 1 mg/dl and can thus be considered minor.  
 
@@ -334,6 +341,5 @@ and finally
 - check signs
 - include pictures
 - Compare results of algorithm to LibreOOP values.
-
 
 
