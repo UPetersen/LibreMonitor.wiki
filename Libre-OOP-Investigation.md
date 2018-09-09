@@ -339,7 +339,7 @@ and finally
 
 ... to be continued ...
 - check signs
-- include pictures
-- Compare results of algorithm to LibreOOP values.
+- Compare results of algorithm to LibreOOP values
+- discussion
 
 
