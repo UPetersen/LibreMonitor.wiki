@@ -233,7 +233,7 @@ An example for calculating raw temperature from  a six bytes record of raw data 
 	0x e8 03 c8 d4 5b 00
                 \   / 
                  \ /  swap           mask with 0x3FFF           decimal   raw temperature
-                  +--------> 0x5bd4 ------------------> 0x01e8 -------->       7124 
+                  +--------> 0x5bd4 ------------------> 0x1bd4 -------->       7124 
            
 Now one could continue and try to derive real temperature values in degrees Centigrade or Fahrenheit from this raw temperature. There are also various ways discussed to do this, especially in Pierre Vandevenne's blog, see e.g. [here](https://type1tennis.blogspot.com/2017/10/libre-other-bytes-part-3.html?m=0). But for the following investigation only raw temperature will be used.
 
