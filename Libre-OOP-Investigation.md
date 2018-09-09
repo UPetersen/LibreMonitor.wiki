@@ -247,4 +247,20 @@ Additionally, the last four bytes of the well known example record from above is
 
     0xC8D45B00, 0xC8149900, 0xC800D800, 0xC8B89600, 0xC89C5800
 
+Example: The table below shows complete six byte records built from the above set of four remaining bytes for a raw glucose value of 700 (0xBC02) and the corresponding raw temperature values:
+
+|record of six bytes of raw data|raw temperature in decimal calculated from byte three and four|
+|:---:|:---:|
+|0x BC 02 C8 D4 5B 00|7124|
+|0x BC 02 C8 14 99 00|6420|
+|0x BC 02 C8 9C 58 00|6300|
+|0x BC 02 C8 00 D8 00|6144|
+|0x BC 02 C8 B8 96 00|5816| 
+
+In a first step the LibreOOP glucose values are calculated for raw glucose values of 700, 1000, 1500, 2000, 2500, and 3000 (a subset of what was used above) and this for all of the five different temperatures. The results are given in the table and picture below.
+
+
+
+
+
 To be continued ...
