@@ -31,8 +31,8 @@ Thereof being `0xe803` the raw glucose value. Its decimal value can be calculate
 
 	0x e8 03 c8 d4 5b 00
        \   / 
-        \ /  swap            mask with 0x3FFF            decimal
-         +--------> 0x03e8 -------------------> 0x03e8 ----------> 1000
+        \ /  swap            mask with 0x3FFF            decimal    raw glucose
+         +--------> 0x03e8 -------------------> 0x03e8 ----------->    1000
            
           
 
@@ -224,5 +224,27 @@ and finally
 
 Up till now, it can only be stated that this result holds for 0xC8D45B00 as the remaining four bytes being identical for each input record. Does it also hold for variations of the remaining four bytes, i.e. different temperatures?
 
-To be continued ...
+# Temperature
 
+Doing some experiments with varying temperatures and looking at the six bytes of the trend data records, one can see, that bytes three and four change significantly with changing temperature. Furthermore it is noticeable, that the changes in byte three are quicker than those in byte four, which is an indication for swapped byes, as already seen with the raw glucose value. A closer look also reveals that the fourth byte should be masked to exclude its first two bits, similar to the masking of raw glucose, in order to get useful results. Thus one can calculate a „raw temperature" from byte three and byte four in the same manner as raw glucose from byte zero and byte one. 
+
+An example for calculating raw temperature from  a six bytes record of raw data (the one already used above) looks like this:
+
+	0x e8 03 c8 d4 5b 00
+                \   / 
+                 \ /  swap           mask with 0x3FFF           decimal   raw temperature
+                  +--------> 0x5bd4 ------------------> 0x01e8 -------->       7124 
+           
+Now one could continue and try to derive real temperature values in degrees Centigrade or Fahrenheit from this raw temperature. There are also various ways discussed to do this, especially in Pierre Vandevenne's blog, see e.g. [here](https://type1tennis.blogspot.com/2017/10/libre-other-bytes-part-3.html?m=0). But for the following investigation only raw temperature will be used.
+
+# Variation of temperature
+
+In order to be sure to get valid data for the remaining four bytes, a set of real trend data records is used, where my upper arm with the freestyle libre sensor was hold under warm water from a shower. Four records were chosen. The first record corresponds to room temperature of approximately 25 degrees Celsius and the last value to the highest temperature, having applied very warm water under the shower for some minutes. The other two are taken from in between. So omitting the first two bytes of raw glucose the set of data is
+
+    0xC8149900, 0xC800D800, 0xC8B89600, 0xC89C5800
+
+Additionally, the last four bytes of the well known example record from above is used, too, so that the complete set for the temperature investigation is
+
+    0xC8D45B00, 0xC8149900, 0xC800D800, 0xC8B89600, 0xC89C5800
+
+To be continued ...
