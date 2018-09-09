@@ -264,7 +264,7 @@ Example: The table below shows complete six byte records built from the above se
 
 In a first step the LibreOOP glucose values are calculated for raw glucose values of 700, 1000, 1500, 2000, 2500, and 3000 (a subset of what was used above) and this for all of the five different temperatures. The results are given in the table and picture below.
 
-| Raw glucose | Glucose for raw temperature 7124 | Glucose for raw temperature 6420 | Glucose for raw temperature 6300 | Glucose for raw temperature 6144 | Glucose for raw temperature 5816 |
+| Raw glucose | Glucose for raw temperature 7124 [mg/dl] | Glucose for raw temperature 6420 [mg/dl] | Glucose for raw temperature 6300 [mg/dl] | Glucose for raw temperature 6144 [mg/dl] | Glucose for raw temperature 5816 [mg/dl] |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 |700	|58	|50	|49	|47	|44|
 |1000	|92	|81	|79	|77	|72|
@@ -277,8 +277,8 @@ As can be seen, the relationship is linear for each temperature set. Thus it is 
 
 | Raw temperature | 7124 |  6420 |  6300 |  6144 |  5816 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-|Slope	|0,1130	|0,1026	|0,1004	|0,0983	|0,0926|
-|Offset 	|-21,1304	|-21,8261	|-21,3043	|-21,7826	|-20,8261|
+|Slope [mg/dl]  |0,1130	|0,1026	|0,1004	|0,0983	|0,0926|
+|Offset [mg/dl]|-21,1304	|-21,8261	|-21,3043	|-21,7826	|-20,8261|
 
 The offsets are pretty much in the same range, but the slopes are different. So there is no general slope that can be just easily used independently of temperature (as is already obvious from the line graph). 
 
@@ -305,7 +305,7 @@ Where slope(raw_temperature) and offset(raw_temperature) itself are derived from
 
 One could argue whether it would be easier to just use a constant offset, but the more general approach is used here. 
 
-Slope<sub>slope</sub> is calculated from two sets of data [(raw_temperature<sub>1</sub>; slope<sub>1</sub>); (raw_temperature<sub>2</sub>; slope<sub>2</sub>)] (using libre office), e.g. [(5816; 0.0926); (7124; 0.113)] as
+Slope<sub>slope</sub> and offset<sub>slope</sub> are calculated from two sets of data [(raw_temperature<sub>1</sub>; slope<sub>1</sub>); (raw_temperature<sub>2</sub>; slope<sub>2</sub>)] (using libre office), e.g. [(5816; 0.0926); (7124; 0.113)] as
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>slope</sub> = (slope<sub>2</sub> - slope<sub>1</sub>) / (raw_temperature<sub>2</sub> - raw_temperature<sub>1</sub>)
 
@@ -313,7 +313,7 @@ Slope<sub>slope</sub> is calculated from two sets of data [(raw_temperature<sub>
 
 and 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> = slope<sub>2</sub> + slope<sub>slope</sub> * raw_temperature<sub>2</sub> 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> = slope<sub>2</sub> - slope<sub>slope</sub> * raw_temperature<sub>2</sub> 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>slope</sub> =  0.113 - 0.000015623 * 7214 = 0.0017457
 
@@ -322,7 +322,24 @@ and one finally gets
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = 0,000015623 * raw_temperature + 0.0017457.
 
 
+Slope<sub>offset</sub> and offset<sub>offset</sub> are are calculated similarly from two sets of data [(raw_temperature<sub>1</sub>; offset<sub>1</sub>); (raw_temperature<sub>2</sub>; offset<sub>2</sub>)] (using libre office), e.g. [(5816; -20.8261); (7124; -21.1304)] as
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope<sub>offset</sub> = -0,0002327
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset<sub>offset</sub> = -19,47
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0,0002327
+ * raw_temperature -19,47 
+.
+
+
+
+
 ... to be continued ...
+
+
+
+
+
 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope_slope * raw_temperature + offset_slope
