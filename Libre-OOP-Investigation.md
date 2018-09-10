@@ -331,14 +331,31 @@ Slope<sub>offset</sub> and offset<sub>offset</sub> are are calculated similarly 
 
 and finally 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0.0002327 * raw_temperature -19.47
-.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0.0002327 * raw_temperature -19.47.
 
+In order to find out how good the approximation is, the equations where used to calculate a glucose value just from raw glucose and raw temperature and listed in the following table. The glucose values where rounded and differences shown in braces, for cases where the results were not identical to the LibreOOP glucose value.
+
+Raw glucose | Calculated glucose for raw temperature 7124 [mg/dl] | Calculated glucose for raw temperature 6420 [mg/dl] | Calculated glucose for raw temperature 6300 [mg/dl] | Calculated glucose for raw temperature 6144 [mg/dl] | Calculated glucose for raw temperature 5816 [mg/dl] |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+|700		|58	|50	|49	|48 (+1)	|44|
+|1000	|92	|81	|79	|77	|72|
+|1500	|148	|132	|129	|126	|118|
+|2000	|205	|183	|179 (-1)	|175	|164 (-1)|
+|2500	|261	(-1)	|234 (-1)	|229 (-1)	|223 (-1)	|211|
+|3000	|318	|2865 (-1)|280	|272 (-1)	|257|
+
+The largest deviation is 1 mg/dl which accounts for eight of 30 values, all other values are the same. 
 
 
 
 ... to be continued ...
 - check signs
-- Compare results of algorithm to LibreOOP values
+- table for calculated slopes and offsets for the different raw temperatures
 - discussion
+	- Flags are not yet understood. Investigation needed on the other two bytes and remaining bits.
+	- What for very high and very low temperatures? Is there a cut-off (error response by LibreOOP). Easy to investigate.
+ 	- header and footer not yet understood. Experiments with tweaking many of the header and footer bytes (just one at a time) showed that LibreOOP glucose response mostly changes dramatically.
+	- results are only valid for one unique sensor with its header and footer. Different slopes and offsets expected when using header and footer from another sensor. What is the relationship? Investigation needed.
+	- Possible algorithm would be to get LibreOOP glucose response for four artificial data points (two raw glucose values and two raw temperatures) and calculate slope and offset functions as described. Use another e.g. two data points and their LibreOOP glucose response and compare with algorithm calculated results to validate if everything is fine. This would be valid for the current sensor and would need to be repeated with every new sensor. (Needs internet access and access to SwiftLibreOOPWeb or similar service. But who would maintain that for a larger community? 
+
 
