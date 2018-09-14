@@ -1,25 +1,24 @@
-The following paragraphs describe an investigation into temperature dependance of the Freestyle Libre data.
+The following paragraphs describe an investigation into temperature dependence of the Freestyle Libre data.
 
 # Method 
 
-
-[SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb) by @dabear allows to feed the original Abbott algorithm with real data from a sensor and then returns the correct glucose value(s). But SwiftLibreOOPWeb can also be fed with artificial data to investigate how the Abbott algorithm works. This is used for the following analyses. SwiftLibreOOPWeb uses @tzachi-dar’s [LibreOOPAlgorithm](https://github.com/tzachi-dar/LibreOOPAlgorithm) running on an Android phone. 
+[SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb) by @dabear allows to feed the original Abbott algorithm with real data from a sensor and then returns the correct glucose value(s). But SwiftLibreOOPWeb can do more since it can also be fed with artificial data to investigate how the Abbott algorithm works. This is used for the following analyses. SwiftLibreOOPWeb uses @tzachi-dar’s [LibreOOPAlgorithm](https://github.com/tzachi-dar/LibreOOPAlgorithm) running on an Android phone. 
 
 SwiftLibreOOPWeb needs the following data as input:
 
 * FRAM data of the Freestyle Libre sensor, i.e. header, body and footer bytes, as described in this wiki, and
-* a state vector containing 24 bytes of data.
+* a state vector containing 32 bytes of data.
 
-SwiftLibreOOPWeb then returns the following as output: 
+SwiftLibreOOPWeb then returns the following data as output: 
 * The current glucose value with corresponding error flag and minute counter,
-* 32 sets of history data for the last eight hours, each with blood glucose value, error flag and minute counter, and
+* 32 sets of history data for the last eight hours, each with glucose value, error flag and minute counter, and
 * a new state vector.
 
 The state vector returned by the OOP algorithm is to be used as input state vector for the next set/reading of FRAM data. This provides some smoothing of otherwise sometimes „jumpy“ data, see [here](https://github.com/tzachi-dar/LibreOOPAlgorithm/pull/4).
 
-In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the record of six bytes for one set of glucose data is used for each of the 32 history and each of the 16 trend data sets. That means the body part of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Otherwise (wrong crc) LibreOOP will return an error and no useful results. 
+In order to investigate how specific features of the original Abbott algorithm work, only one parameter is changed with each test run. To achieve this, the FRAM data is manipulated such that the record of six bytes for one set of glucose data is used for each of the 32 history and each of the 16 trend data sets. (That somewhat resembles placing the sensor in an environment with constant glucose and constant temperature for eight hours and then get a full reading which would return all the same constant values for the last eight hours and the current glucose, i.e. a flat constant line on the display of the reader). That means the body section of the FRAM data is fully artificially constructed. In order to have valid FRAM, the CRC for the body section, which resides in its first two bytes, has to be recalculated so that it matches the rest of the data. Otherwise (wrong crc) LibreOOP will return an error and no useful results. 
 
-Contrary to the artificial body data, header and footer data are taken from an existing sensor. 
+Contrary to the artificial body section data, the header and footer data are taken from an existing sensor. 
 
 ## Example   
 
@@ -365,5 +364,4 @@ The largest deviation is 1 mg/dl which accounts for eight of 30 values, all othe
 	- Possible algorithm would be to get LibreOOP glucose response for four artificial data points (two raw glucose values and two raw temperatures) and calculate slope and offset functions as described. Use another e.g. two data points and their LibreOOP glucose response and compare with algorithm calculated results to validate if everything is fine. This would be valid for the current sensor and would need to be repeated with every new sensor. (Needs internet access and access to SwiftLibreOOPWeb or similar service. But who would maintain that for a larger community? 
  - disclaimer
         - No collaboration of any kind with Abbott. These calculations could all be wrong. Use at your own risk.
-
 
