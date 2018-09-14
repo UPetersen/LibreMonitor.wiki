@@ -146,19 +146,19 @@ The response for the above data is
     {"bg":90.0,"quality":0,"time":4560}
     ]}
 
-and as state vector: 
+and the state vector 
 
       d8 11 00 00 00 00 00 00 d8 b0 74 26 bd 82 56 40 d8 11 00 00 00 00 00 00 9a 35 f2 9f 19 5d 31 bd 
 
-Obviously, LibreOOP returns the same blood glucose value of 90 (results are always rounded to full numbers), the same quality value of zero (this rather seems to be an error flag, which is zero for a "good" response) for the current blood glucose value and all 32 history blood glucose values. Time is the value of the minute counter of the respective blood glucose value. 
+Obviously, LibreOOP returns the same glucose value of 90 (results are always rounded to integer numbers), the same quality value of zero (this rather seems to be an error flag, which is zero for a "good" response) for the current glucose value and all 32 history glucose values. Time is the value of the minute counter of the respective glucose value. 
 
-LibreOOP does not return trend blood glucose values but uses the trend (input) data to calculate a current glucose value. By providing a "flat" input of the same raw data over time, the response for the current blood glucose is flat, too. So this method neglects any possible extrapolation for e.g. rising trend data. Such effects could be studied in a separate investigation. It also neglects any effect of the state input vector, since the default input vector is always used for this study.
+LibreOOP does not return trend glucose values but obviously uses the trend (input) data to calculate a current glucose value. By providing a "flat" input of the same raw data over time, the response for the current blood glucose is flat, too, as expected. So this method neglects any possible extrapolation for e.g. rising trend data. Such effects could be studied in a separate investigation. It also neglects any effect of the state input vector, since the default input vector is always used for this study.
 
 # Linearity of raw glucose values 
 
-The first investigation is on whether the blood glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining bytes remain the same, i.e. for the same temperature and same other flag values. Therefore, the raw values from 700 to 5200 are used as input with the same remaining four bytes 0xC8D45B00 (as above) in each run. The table and the graph below show the input and the corresponding blood glucose values returned by LibreOOP. 
+The first investigation is on whether the blood glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining four bytes remain the same, i.e. for the same temperature and same other flag values. Therefore, the raw values from 700 to 5200 are used as input with the same remaining four bytes 0xC8D45B00 (as in above example) in each run. The table and the graph below show the input and the corresponding glucose values returned by LibreOOP. 
 
-| raw glucose | therefrom constructed record of six bytes | blood glucose returned by LibreOOP |
+| raw glucose | therefrom constructed record of six bytes | glucose value returned by LibreOOP |
 | :-----: | :-----: | :-----: |
 |300|	2C01C8D45B00|	39|
 |400|	9001C8D45B00|	39|
