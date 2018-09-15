@@ -205,9 +205,11 @@ The first investigation is on whether the blood glucose values of the LibreOOP a
 
 OOP returns values between 39 and 501 mgl/dl. The response is linear from 40 to 500 mg/dl. The values 39 and 501 mg/dl denote the lower and upper threshold, so 39 mg/dl is the infamous „LO“ and 501 mg/dl probably denotes „HI“. (I never experienced such high values myself, so this is a guess). For the linear range the relationship can be calculated using the formula
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope * raw - offset
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope * raw - offset <a name="equation-glcuose"></a>
 
 where glucose denotes the blood glucose returned by LibreOOP, raw denotes the raw glucose (input). Slope and offset can be calculated from two data sets [(raw<sub>1</sub>; glucose<sub>1</sub>); (raw<sub>2</sub>; glucose_<sub>2</sub>)] as
+
+Take me to [pookie](#equation-glucose)
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (glucose<sub>2</sub> - glucose<sub>1</sub>) / (raw<sub>2</sub> - raw<sub>1</sub>) 
 
