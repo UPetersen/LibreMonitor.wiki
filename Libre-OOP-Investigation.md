@@ -102,7 +102,8 @@ Furthermore, data for header and footer is needed, which is also taken from some
     ad 71 00 00 da 03 a3 50 14 07 96 80 5a 00 ed a6 0a 81 1a e9 04 ae 2c 70 
 
 ##### Input state vector:
-    ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+    ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+    ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
 
 This is the default value for an input state vector according to [SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb).
 
@@ -149,17 +150,18 @@ The response for the above data is
 
 and the state vector 
 
-      d8 11 00 00 00 00 00 00 d8 b0 74 26 bd 82 56 40 d8 11 00 00 00 00 00 00 9a 35 f2 9f 19 5d 31 bd 
+      d8 11 00 00 00 00 00 00 d8 b0 74 26 bd 82 56 40 
+      d8 11 00 00 00 00 00 00 9a 35 f2 9f 19 5d 31 bd 
 
 Obviously, LibreOOP returns the same glucose value of 90 (results are always rounded to integer numbers), the same quality value of zero (this rather seems to be an error flag, which is zero for a "good" response) for the current glucose value and all 32 history glucose values. Time is the value of the minute counter of the respective glucose value. 
 
-LibreOOP does not return trend glucose values but obviously uses the trend (input) data to calculate a current glucose value. By providing a "flat" input of the same raw data over time, the response for the current blood glucose is flat, too, as expected. So this method neglects any possible extrapolation for e.g. rising trend data. Such effects could be studied in a separate investigation. It also neglects any effect of the state input vector, since the default input vector is always used for this study.
+LibreOOP does not return trend glucose values but obviously uses the trend (input) data to calculate a current glucose value. By providing a "flat" input of the same raw data over time, the response for the current glucose is flat, too, as expected. So this method neglects any possible extrapolation for e.g. rising trend data. Such effects could be studied in a separate investigation. It also neglects any effect of the state input vector, since the default input vector is always used for this study.
 
-# Linearity of raw glucose values 
+# Linearity of raw glucose 
 
-The first investigation is on whether the blood glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining four bytes remain the same, i.e. for the same temperature and same other flag values. Therefore, the raw values from 700 to 5200 are used as input with the same remaining four bytes 0xC8D45B00 (as in above example) in each run. The table and the graph below show the input and the corresponding glucose values returned by LibreOOP. 
+The first investigation is on whether the glucose values of the LibreOOP algorithm behave linear with respect to changes of the raw glucose values when the remaining four bytes remain the same, i.e. for the same constant temperature and same constant other flag values. The raw values from 700 to 5200 are used as input with the same remaining four bytes 0xC8D45B00 (as in above example) in each run. The table and the graph below show the input and the corresponding glucose values returned by LibreOOP. 
 
-| raw glucose | therefrom constructed record of six bytes | glucose value returned by LibreOOP |
+| raw glucose | therefrom constructed record of six bytes | glucose value returned by LibreOOP [mg/dl] |
 | :-----: | :-----: | :-----: |
 |300|	2C01C8D45B00|	39|
 |400|	9001C8D45B00|	39|
@@ -208,33 +210,33 @@ The first investigation is on whether the blood glucose values of the LibreOOP a
 OOP returns values between 39 and 501 mgl/dl. The response is linear from 40 to 500 mg/dl. The values 39 and 501 mg/dl denote the lower and upper threshold, so 39 mg/dl is the infamous „LO“ and 501 mg/dl probably denotes „HI“. (I never experienced such high values myself, so this is a guess). For the linear range the relationship can be calculated using the formula
 
 <a id="equation-glucose-from-raw"></a>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope * raw - offset 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope * raw_glucose + offset** 
 
-where glucose denotes the blood glucose returned by LibreOOP, raw denotes the raw glucose (input). Slope and offset can be calculated from two data sets [(raw<sub>1</sub>; glucose<sub>1</sub>); (raw<sub>2</sub>; glucose_<sub>2</sub>)] as
+where glucose denotes the glucose returned by LibreOOP, raw_glucose denotes the raw glucose input and is without dimension. Slope and offset can be calculated from two data sets [(raw_glucose<sub>1</sub>; glucose<sub>1</sub>); (raw_glucose<sub>2</sub>; glucose_<sub>2</sub>)] as
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (glucose<sub>2</sub> - glucose<sub>1</sub>) / (raw<sub>2</sub> - raw<sub>1</sub>) 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (glucose<sub>2</sub> - glucose<sub>1</sub>) / (raw_glucose<sub>2</sub> - raw_glucose<sub>1</sub>) 
 
 and 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = glucose<sub>2</sub> + slope * raw<sub>2</sub>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = glucose<sub>2</sub> - slope * raw_glucose<sub>2</sub>
 
-which in this case using [(700; 58);(3000; 318)] yields 
+which in this case, using [(700; 58);(3000; 318)], yields 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (318 mg/dl - 58 mg/dl) / (3000 - 700) = 0.113 mg/dl
 
 and 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = 318 mg/dl - slope * 3000 = -21.1 mg/dl.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset = 318 mg/dl - 0.113 mg/dl * 3000 = -21.1 mg/dl
 
-and finally
+and finally the equation for calculation fo glucose from raw glucose is
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = 0.113 mg/dl * raw -21.1 mgl/dl.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = 0.113 mg/dl * raw_glucose -21.1 mgl/dl**.
 
-Up till now, it can only be stated that this result holds for 0xC8D45B00 as the remaining four bytes being identical for each input record. Does it also hold for variations of the remaining four bytes, i.e. different temperatures?
+Up to this point it can only be stated that this result holds for 0xC8D45B00 as the remaining four bytes being identical for each input record. Does it also hold for variations of the remaining four bytes, i.e. different temperatures?
 
 # Temperature
 
-Doing some experiments with varying temperatures and looking at the six bytes of the trend data records, one can see, that bytes three and four change significantly with changing temperature. Furthermore it is noticeable, that the changes in byte three are quicker than those in byte four, which is an indication for swapped byes, as already seen with the raw glucose value. A closer look also reveals that the fourth byte should be masked to exclude its first two bits, similar to the masking of raw glucose, in order to get useful results. Thus one can calculate a „raw temperature" from byte three and byte four in the same manner as raw glucose from byte zero and byte one. 
+Carrying out some experiments with varying temperatures and looking at the six bytes of the trend data records, one can see, that bytes three and four change significantly with changing temperature. Furthermore it is noticeable, that the changes in byte three are quicker than those in byte four, which is an indication for swapped byes, as already seen with the raw glucose value. A closer look also reveals that the fourth byte should be masked to exclude its first two bits, similar to the masking of raw glucose, in order to get useful results. Thus one can calculate a „raw temperature" from byte three and byte four in the same manner as raw glucose from byte zero and byte one. 
 
 An example for calculating raw temperature from  a six bytes record of raw data (the one already used above) looks like this:
 
@@ -247,11 +249,11 @@ Now one could continue and try to derive real temperature values in degrees Cent
 
 # Variation of temperature
 
-In order to be sure to get valid data for the remaining four bytes, a set of real trend data records is used, where my upper arm with the freestyle libre sensor was hold under warm water from a shower. Four records were chosen. The first record corresponds to room temperature of approximately 25 degrees Celsius and the last value to the highest temperature, having applied very warm water under the shower for some minutes. The other two are taken from in between. So omitting the first two bytes of raw glucose the set of data is
+In order to be sure to get valid data for the remaining four bytes, a set of real trend data records is used, where my upper arm with the freestyle libre sensor was hold under warm water from a shower. Four records were chosen. The first record corresponds to room temperature of approximately 25 degrees Celsius (this is a guess since I did not measure room temperature) and the last value to the highest temperature, having applied very warm water under the shower for some minutes (again, no exact temperature measurement). The other two are taken from in between. So omitting the first two bytes of raw glucose the set of data is
 
     0xC8149900, 0xC800D800, 0xC8B89600, 0xC89C5800
 
-Additionally, the last four bytes of the well known example record from above is used, too, so that the complete set for the temperature investigation is
+Additionally, the last four bytes of the well known [example](#example) record from above are used, too, so that the complete set for the temperature investigation is
 
     0xC8D45B00, 0xC8149900, 0xC800D800, 0xC8B89600, 0xC89C5800
 
@@ -278,14 +280,14 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 
 ![text](https://github.com/UPetersen/LibreMonitor/blob/master/GlucoseVsRawForDifferentTemperatures.png)
 
-As can be seen, the relationship is linear for each temperature set. Thus it is possible to calculate slope and offset for each set, which yields
+As can be seen, the relationship is linear for each temperature set, but the slopes are different. So, unfortunately, there is no general constant slope for a Freestyle Libre sensor that could be just easily used independently of temperature. With this linear relationship it is possible to calculate slope and offset individually for each set, just as it was done in the [above](#linearity-of-raw-glucose). This yields
 
 | Raw temperature | 7124 |  6420 |  6300 |  6144 |  5816 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 |Slope [mg/dl]  |0,1130	|0,1026	|0,1004	|0,0983	|0,0926|
 |Offset [mg/dl]|-21,1304	|-21,8261	|-21,3043	|-21,7826	|-20,8261|
 
-The offsets are pretty much in the same range, but the slopes are different. So there is no general slope that can be just easily used independently of temperature (as is already obvious from the line graph). 
+Contrary to the slopes, the offsets are pretty much in the same range of ca. 21 mg/dl.
 
 The „transposed“ question is, whether the glucose values are linear with respect to raw temperature. The following picture shows the corresponding graph, where the glucose values are printed over raw temperature. 
 
@@ -297,11 +299,16 @@ The results look linear, but focusing on just the results for raw glucose = 700 
 
 The points are not exactly on a straight line due to the fact, that the LibreOOP algorithm only returns integer numbers without any fractional digits. But as can be seen the linearity assumption is a good approximation. 
 
-To sum up: we have a linear response on raw glucose variations, when raw temperature is kept constant, and we have a linear response on raw temperature variations, when raw glucose is kept constant. The following graphs shows the individual slope and offset for each raw temperature. 
+To sum up: We have 
+
+1. a linear glucose response by the LibreOOP algorithm with respect to raw glucose variations, when raw temperature is kept constant, and 
+2. a linear glucose response by the LibreOOP algorithm with respect to raw temperature variations, when raw glucose is kept constant. 
+
+The following graphs shows the individual slope and offset for each raw temperature. 
 
 ![text](https://github.com/UPetersen/LibreMonitor/blob/master/SlopeAndOffsetVsRawTemperature.png)
 
-Slope is also linear. Although offset does not look really linear, the deviations are within +- 1 mg/dl and can thus be considered minor.  
+The slope is also linear with respect to raw temperature. Although the offset does not look really linear, the deviations are within +- 1 mg/dl and can be considered minor.  
 
 So in order to include raw temperature into an algorithm, slope and offset are linearly interpolated with respect to raw temperature, which then allows for glucose calculation using raw temperature and raw glucose from
 
@@ -386,7 +393,7 @@ OOP returns values between 39 and 501 mgl/dl. The response is linear from 40 to 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope * raw - offset
 
-where glucose denotes the blood glucose returned by LibreOOP, raw denotes the raw glucose (input). Slope and offset can be calculated from two data sets [(raw<sub>1</sub>; glucose<sub>1</sub>); (raw<sub>2</sub>; glucose_<sub>2</sub>)] as
+where glucose denotes the glucose returned by LibreOOP, raw denotes the raw glucose (input). Slope and offset can be calculated from two data sets [(raw<sub>1</sub>; glucose<sub>1</sub>); (raw<sub>2</sub>; glucose_<sub>2</sub>)] as
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope = (glucose<sub>2</sub> - glucose<sub>1</sub>) / (raw<sub>2</sub> - raw<sub>1</sub>) 
 
