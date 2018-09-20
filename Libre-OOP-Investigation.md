@@ -1,5 +1,7 @@
 # Introduction
 
+
+<a name="table-with-slope-and-offset-vs-raw-temperature"></a>
 The following paragraphs describe an investigation into temperature dependence of the Freestyle Libre data.
 
 # Method 
@@ -106,6 +108,8 @@ Furthermore, data for header and footer is needed, which is also taken from some
     ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
 
 This is the default value for an input state vector according to [SwiftLibreOOPWeb](https://github.com/dabear/SwiftLibreOOPWeb).
+
+[text](#table-with-slope-and-offset-vs-raw-temperature)
 
 ##### Libre OOP response
 
