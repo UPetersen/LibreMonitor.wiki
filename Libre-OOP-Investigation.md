@@ -1,7 +1,6 @@
 # Introduction
 
 
-<a name="table-with-slope-and-offset-vs-raw-temperature"></a>
 The following paragraphs describe an investigation into temperature dependence of the Freestyle Libre data.
 
 # Method 
@@ -284,7 +283,7 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 
 ![text](https://github.com/UPetersen/LibreMonitor/blob/master/GlucoseVsRawForDifferentTemperatures.png)
 
-As can be seen, the relationship is linear for each temperature set, but the slopes are different. So, unfortunately, there is no general constant slope for a Freestyle Libre sensor that could be just easily used independently of temperature. With this linear relationship it is possible to calculate slope and offset individually for each set, just as it was done in the [above](#linearity-of-raw-glucose). This yields
+As can be seen, the relationship is linear for each temperature set, but the slopes are different. So, unfortunately, there is no general constant slope for a Freestyle Libre sensor that could be just easily used independently of temperature. With this linear relationship it is possible to calculate slope and offset individually for each set, just as it was done in the [above section](#linearity-of-raw-glucose). This yields
 
 <a name="table-with-slope-and-offset-vs-raw-temperature"></a>
 | Raw temperature | 7124 |  6420 |  6300 |  6144 |  5816 |
@@ -309,21 +308,21 @@ To sum up: We have
 1. a linear glucose response by the LibreOOP algorithm with respect to raw glucose variations, when raw temperature is kept constant, and 
 2. a linear glucose response by the LibreOOP algorithm with respect to raw temperature variations, when raw glucose is kept constant. 
 
-Overall we are interested in an algorithm that allows to calculate glucose from one or more records of six bytes. With the above simplification of only equal and constant values, this is reduced to finding an algorithm that uses raw glucose and raw temperature of only one record of six bytes. Since there are two linear relationships we can try the approach to interpolate the slope and offset over raw temperature and thus get the individual slope and offset for each raw temperature. Therefor the graph shows the slope and offset from the [above table](#table-with-slope-and-offset-vs-raw-temperature) with respect to raw temperature. 
+Overall we are interested in an algorithm that allows to calculate glucose from one or more records of six bytes. With the above simplification of only equal and constant values, this is reduced to finding an algorithm that uses raw glucose and raw temperature of only one record of six bytes. Since there are two linear relationships we can try the approach to interpolate the slope and offset over raw temperature and thus get the individual slope and offset for each raw temperature. Therefore, the following graph shows the slope and offset from the [above table](#table-with-slope-and-offset-vs-raw-temperature) with respect to raw temperature. 
 
 ![text](https://github.com/UPetersen/LibreMonitor/blob/master/SlopeAndOffsetVsRawTemperature.png)
 
-The slope is also linear with respect to raw temperature. Although the offset does not look really linear, the deviations are within +- 1 mg/dl and can be considered minor.  
+The slope is obviously linear with respect to raw temperature. Although the offset does not look really linear, the deviations between the offset values are within +- 1 mg/dl and can be considered minor and a linear approach is for offset is possible, too.  
 
 So in order to include raw temperature into an algorithm, slope and offset are linearly interpolated with respect to raw temperature, which then allows for glucose calculation using raw temperature and raw glucose from
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)**
 
-Where slope(raw_temperature) and offset(raw_temperature) itself are derived from the linear approximation 
+Where slope(raw_temperature) and offset(raw_temperature) themselves are derived from the linear approximation 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = slope<sub>slope</sub> * raw_temperature + offset<sub>slope</sub>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **slope(raw_temperature) = slope<sub>slope</sub> * raw_temperature + offset<sub>slope</sub>**
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = slope<sub>offset</sub> * raw_temperature + offset<sub>offset</sub>.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **offset(raw_temperature) = slope<sub>offset</sub> * raw_temperature + offset<sub>offset</sub>**.
 
 One could argue whether it would be easier to just use a constant offset, but the more general approach is used here. 
 
@@ -341,7 +340,7 @@ and
 
 and one finally gets
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; slope(raw_temperature) = 0,000015623 * raw_temperature + 0.0017457.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **slope(raw_temperature) = 0,000015623 * raw_temperature + 0.0017457**.
 
 
 Slope<sub>offset</sub> and offset<sub>offset</sub> are are calculated similarly from two sets of data [(raw_temperature<sub>1</sub>; offset<sub>1</sub>); (raw_temperature<sub>2</sub>; offset<sub>2</sub>)] (using libre office), e.g. [(5816; -20.8261); (7124; -21.1304)] as
@@ -351,7 +350,7 @@ Slope<sub>offset</sub> and offset<sub>offset</sub> are are calculated similarly 
 
 and finally 
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; offset(raw_temperature) = -0.0002327 * raw_temperature -19.47.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **offset(raw_temperature) = -0.0002327 * raw_temperature -19.47**.
 
 Using this equation one gets slope and offset for the raw temperatures from above as listed in the following table:
 
@@ -360,7 +359,7 @@ Using this equation one gets slope and offset for the raw temperatures from abov
 |Interpolated slope [mg/dl]  |0.1130	|0.1020	|0.1002	|0.0977	|0.0926|
 |Interpolated offset [mg/dl] |-21.1304	|-21.9666	|-20.9387	|-20.9024	|-20.8261|
 
-In order to find out how good the approximation is, these slopes and offsets where used to calculate a glucose value from raw glucose and (and thus also from raw temperature) and listed in the following table. The glucose values where rounded and differences shown in braces, for cases where the results were not identical to the LibreOOP glucose value.
+In order to find out how good the approximation is, these slopes and offsets where used to calculate a glucose value from raw glucose and (and thus also from raw temperature) and listed in the following table. The glucose values where rounded and differences shown in parentheses, for cases where the results were not identical to the LibreOOP glucose value.
 
 Raw glucose | Calculated glucose for raw temperature 7124 [mg/dl] | Calculated glucose for raw temperature 6420 [mg/dl] | Calculated glucose for raw temperature 6300 [mg/dl] | Calculated glucose for raw temperature 6144 [mg/dl] | Calculated glucose for raw temperature 5816 [mg/dl] |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -371,17 +370,24 @@ Raw glucose | Calculated glucose for raw temperature 7124 [mg/dl] | Calculated g
 |2500	|261 (-1)|234 (-1)|229 (-1)|223 (-1)|211|
 |3000	|318	|285 (-1)|280	|272 (-1)|257|
 
-The largest deviation is 1 mg/dl which accounts for eight of 30 values, all other values are the same. 
+The largest deviation is 1 mg/dl which accounts for eight of 30 values, all other values are the same, which is a very good approximation for the libreOOP glucose values. 
 
+# Note
 
+Note, that although these results look very good, they are made and thus are only valid under/for the following assumptions
 
-... to be continued ...
-- check signs
-- discussion
-	- Flags are not yet understood. Investigation needed on the other two bytes and remaining bits.
-	- What for very high and very low temperatures? Is there a cut-off (error response by LibreOOP). Easy to investigate.
- 	- header and footer not yet understood. Experiments with tweaking many of the header and footer bytes (just one at a time) showed that LibreOOP glucose response mostly changes dramatically.
-	- results are only valid for one unique sensor with its header and footer. Different slopes and offsets expected when using header and footer from another sensor. What is the relationship? Investigation needed.
-	- Possible algorithm would be to get LibreOOP glucose response for four artificial data points (two raw glucose values and two raw temperatures) and calculate slope and offset functions as described. Use another e.g. two data points and their LibreOOP glucose response and compare with algorithm calculated results to validate if everything is fine. This would be valid for the current sensor and would need to be repeated with every new sensor. (Needs internet access and access to SwiftLibreOOPWeb or similar service. But who would maintain that for a larger community? 
- - disclaimer
-        - No collaboration of any kind with Abbott. These calculations could all be wrong. Use at your own risk.
+* Constant glucose values and no dynamic changes of any kind.
+* Temperature is in a valid range. The borders of this range have yet to be determined.
+* The results are valid for one sensor (and its individual header and footer data). The results might be totally different for another sensor (with different header and footer data).
+
+Further unknowns are:
+
+* Flags are not yet understood. Investigation needed on the other bits and  bytes of the six bytes records.
+* Header and footer not yet understood. Some quick experiments with tweaking many of the header and footer bytes (just one at a time) showed that LibreOOP glucose response mostly changes dramatically.
+
+## Algorithm
+Despite these assumptions and unknowns, one can still think about an algorithm based on the results of this investigation. One possibility would be to get the LibreOOP glucose response for four artificial data points (two different raw glucose values and two different raw temperatures) and calculate slope and offset functions as described. Then use another e.g. two data points and their LibreOOP glucose response and compare with algorithm calculated results to validate if everything is fine. This would be valid for the current sensor and would need to be repeated with every new sensor. It would also require internet access and access to SwiftLibreOOPWeb or a similar service.  
+
+# Disclaimer
+
+Everything that is written here are just the results of my personal investigations and they could be totally wrong. There is no collaboration of any kind with Abbott. Use at your own risk.
