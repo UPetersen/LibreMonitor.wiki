@@ -286,6 +286,7 @@ In a first step the LibreOOP glucose values are calculated for raw glucose value
 As can be seen, the relationship is linear for each temperature set, but the slopes are different. So, unfortunately, there is no general constant slope for a Freestyle Libre sensor that could be just easily used independently of temperature. With this linear relationship it is possible to calculate slope and offset individually for each set, just as it was done in the [above section](#linearity-of-raw-glucose). This yields
 
 <a name="table-with-slope-and-offset-vs-raw-temperature"></a>
+
 | Raw temperature | 7124 |  6420 |  6300 |  6144 |  5816 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 |Slope [mg/dl]  |0,1130	|0,1026	|0,1004	|0,0983	|0,0926|
