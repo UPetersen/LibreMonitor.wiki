@@ -373,13 +373,121 @@ Raw glucose | Calculated glucose for raw temperature 7124 [mg/dl] | Calculated g
 
 The largest deviation is 1 mg/dl which accounts for eight of 30 values, all other values are the same, which is a very good approximation for the libreOOP glucose values. 
 
+
+One might be tempted to use the equations derived in this section as an algorithm to calculate glucose from raw glucose and raw temperature. In general this could be done, but the parameters were only calculated for the header and footer data of one single sensor. Thus it is not yet clear, if these parameters are also valid for any other sensor. 
+
+# Sensor Dependence
+
+To understand the effect of using a different sensor on the parameters for the derived equations, the same  tests as above where made with data from six other different sensors. To be more precise: their header and footer data was used and the body data was tweaked as described in the above sections. From these overal seven sensors, the two sensors with the most extreme results (highest glucose value responses from LibreOOP algorithm and lowest glucose value responses from LibreOOP algorithm) where chosen and the corresponding data is displayed below. To reduce the amount of data only a subset of three raw glucose values (1000, 2000 and 3000) and three raw temperatures (7124, 6300, and 5816) was used.
+
+### Sensor with lowest values
+
+The header bytes are
+
+    A4 1F 98 16 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+and the footer bytes are
+
+    8C EF 00 01 B6 05 04 51, 14 07 96 80 5A 00 ED A6 12 7D 1A C8 04 C0 69 7A
+
+The glucose values returned by LibreOOP are
+
+| Raw glucose | Glucose for raw temperature 7124 [mg/dl] | Glucose for raw temperature 6300 [mg/dl] | Glucose for raw temperature 5816 [mg/dl] |
+|:-:|:-:|:-:|:-:|
+|1000	|78	|67	|60|
+|2000	|177	|155	|141|
+|3000	|277	|243	|223|
+
+Slope and offset for each raw temperature if using the equation 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope * raw_glucose + offset** 
+
+are 
+
+| Raw temperature | 7124 |  6300 |  5816 |
+|:-:|:-:|:-:|:-:|
+|Slope [mg/dl]  |0.0995	|0.0882	|0.0815|
+|Offset [mg/dl]|-21.50|-21.50	|-21.50|
+
+The equations to calculate glucose from raw glucose and raw temperature are
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)**
+
+where
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **slope(raw_temperature) = 0,00001376 * raw_temperature + 0.0014633** and
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **offset(raw_temperature) = 0 * raw_temperature -21.50**.
+
+
+
+### Sensor with highest values
+
+The header bytes are
+
+    50 7A 88 13 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+and the footer bytes are
+
+    6C 0C 00 01 D3 04 7D 51 14 07 96 80 5A 00 ED A6 14 76 1A C8 04 E4 39 6C
+
+##### Glucose values 
+
+The glucose values returned by LibreOOP are 
+
+| Raw glucose | Glucose for raw temperature 7124 [mg/dl] | Glucose for raw temperature 6300 [mg/dl] | Glucose for raw temperature 5816 [mg/dl] |
+|:-:|:-:|:-:|:-:|
+|1000	|101	|87	|79|
+|2000	|226	|198	|181|
+|3000	|351	|309	|284|
+
+Slope and offset for each raw temperature if using the equation 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope * raw_glucose + offset** 
+
+are 
+
+| Raw temperature | 7124 |  6300 |  5816 |
+|:-:|:-:|:-:|:-:|
+|Slope [mg/dl]  |0.1252	|0.1110	|0.1026|
+|Offset [mg/dl]|-24.65|-24.13	|-23.83|
+
+The equations to calculate glucose from raw glucose and raw temperature are
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **glucose = slope(raw_temperature) * raw_glucose + offset(raw_temperature)**
+
+where
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **slope(raw_temperature) = 0.00001729 * raw_temperature + 0.002080** and
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **offset(raw_temperature) = -0,0006316 * raw_temperature -20.15**.
+
+### Difference
+
+The difference of the glucose values is given in the table below, in absolute values and percentages.
+
+| Raw glucose | Glucose for raw temperature 7124 [mg/dl (%)] | Glucose for raw temperature 6300 [mg/dl (%)] | Glucose for raw temperature 5816 [mg/dl (%)] |
+|:-:|:-:|:-:|:-:|
+|1000	|23 (29%)	|20 (30%)	|19 (32%)|
+|2000	|49 (28%)	|43 (28%)	|40 (28%)|
+|3000	|74 (27%)		|66 (27%)	|61 (27%)|
+
+The difference is in the range of 30%. Conclusion is that each sensor has its individual parameters to calculate glucose from raw glucose and raw temperature and this must be taken into account for any such approach. Since only seven sensors where considered for this analysis, the difference might be much higher for any other sensor. 
+
+Unfortunately, I have no clue, how header and footer data could be used to compensate for this effect. Any ideas on this are welcome.
+
+
+
+
+
+
 # Note
 
 Note, that although these results look very good, they are made and thus are only valid under/for the following assumptions
 
 * Constant glucose values and no dynamic changes of any kind.
 * Temperature is in a valid range. The borders of this range have yet to be determined.
-* The results are valid for one sensor (and its individual header and footer data). The results might be totally different for another sensor (with different header and footer data).
+* The equation parameters are valid for an individual sensor (and its individual header and footer data). The parameters are different for any other sensor (with different header and footer data) and the difference is significant.
 
 Further unknowns are:
 
