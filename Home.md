@@ -154,7 +154,7 @@ To retrieve the serial number convert the part without `E0 07`, i.e. `A0 00 00 2
       A    0     0    0     0    0     2    5     9    0     5    E
       1010 0000  0000 0000  0000 0000  0010 0101  1001 0000  0101 1110
 
-Add to binary zeros at the end and then split this binary array in units of five bits length from the beginning. Calculate the corresponding decimal integer for each five bits unit and retreive the corresponding char from the table above:
+Add two binary zeros at the end and then split this binary array in units of five bits length from the beginning. Calculate the corresponding decimal integer for each five bits unit and retreive the corresponding char from the table above:
 
     +--  1010 0000  0000 0000  0000 0000  0010 0101  1001 0000  0101 1110   + 00
     |
